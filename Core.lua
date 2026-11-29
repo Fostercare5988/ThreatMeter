@@ -9,8 +9,9 @@ ThreatMeterDB = ThreatMeterDB or {} -- restored first: LoadSavedVariablesFirst
 local db = ThreatMeterDB
 T.db = db
 
--- The defaults are Claude's sizes (his saved file, 2026-11-22).
-T.DEFAULTS = { enabled = true, rows = 14, width = 220, rowHeight = 25 }
+-- The defaults are Claude's sizes (his saved file, 2026-11-22); 1.1.0 adds the
+-- minimap button (the user's choice, 2026-11-29) and the angle it was dragged to.
+T.DEFAULTS = { enabled = true, rows = 14, width = 220, rowHeight = 25, minimap = true, minimapAngle = 250 }
 -- The most players one answer of the server holds (asking for more broke the old meter, 2026-11-12).
 T.MOST = 14
 
@@ -62,6 +63,11 @@ SettingsRegistrar:AddRegistrant(function()
         "Sample players in the window, to drag it and the badge into place and to see the warning. A second click or a fight ends it.", true)
     preview:SetParentInitializer(switch, On)
     layout:AddInitializer(preview)
+    -- Not greyed by the switch above: the button turns ThreatMeter on again.
+    local minimap = Setting("minimap", "Minimap button")
+    minimap:SetValueChangedCallback(function() T.MinimapButton() end)
+    Settings.CreateCheckbox(category, minimap,
+        "A button on the minimap: click it to turn ThreatMeter on or off, right-click it for this page.")
     Settings.RegisterAddOnCategory(category)
 end)
 

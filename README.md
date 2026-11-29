@@ -21,7 +21,9 @@ aggro, and a warning before you do, for OctoWoW (WoW 1.12.1).
 
 Drag the window by its title; right-click the title for the settings. `/tm off`
 (or the X) turns ThreatMeter off: no questions to the server, no window. `/tm on`
-turns it on again.
+turns it on again. The **minimap button** does the same with one click;
+right-click it for the settings, drag it round the minimap, or hide it on the
+settings page.
 
 ## DLLs it calls
 
