@@ -37,9 +37,6 @@ local asked, timedOut, misses = 0, 0, 0
 local rosterStale = true
 local Evaluate
 
--- C_Timer drops a callback's error (API.md "C_Timer.After"); these reach the handler (KP-63).
-local function Guard(f) return function() xpcall(f, geterrorhandler()) end end
-
 local function Channel()
     if IsInRaid() then return "RAID" end
     if IsInGroup() then return "PARTY" end
@@ -141,7 +138,7 @@ local function Answered()
 end
 
 -- A question's own timeout; one for an earlier, answered question does nothing.
-local Timeout = Guard(function()
+local function Timeout()
     timedOut = timedOut + 1
     if not inflight or timedOut ~= asked then return end
     Answered()
@@ -151,8 +148,8 @@ local Timeout = Guard(function()
         T.Redraw()
     end
     Evaluate()
-end)
-local Next = Guard(function() waiting = false; Evaluate() end)
+end
+local function Next() waiting = false; Evaluate() end
 
 -- Asks when it should, stops when it should not: after every event, answer and timeout.
 Evaluate = function()
