@@ -16,7 +16,7 @@ local find, max, sort, wipe = string.find, math.max, table.sort, table.wipe
 local PREFIX, ANSWER = "TWT_UDTSv4", "TWTv4="
 local ASK = "limit=" .. T.MOST -- always the most: you and the tank are in the answer, whatever the window shows
 local RECORD = "^([^:;#]*):([^:;#]*):([^:;#]*):[^:;#]*:([^:;#]*);?" -- name, tank, threat, melee
-local GAP, TIMEOUT, SILENT = 0.1, 1, 3  -- least time between questions; ask again; say "no data"
+local GAP, TIMEOUT, SILENT = 0.1, 1, 3  -- least time between questions; ask again; timeouts before "no data"
 local SPAN = 3                          -- threat per second is measured over 3 to 6 seconds
 local PULL_MELEE, PULL_RANGED = 1.1, 1.3 -- UNVERIFIED: test in game (vanilla's, the old addon's)
 local WARN_AT, WARN_EVERY = 80, 5       -- percent of the tank's threat; seconds between warnings
@@ -27,8 +27,13 @@ T.classes = {}                                         -- player name -> class t
 local entries, order, classes = {}, T.order, T.classes -- entries by name, kept through a fight
 
 local frame = CreateFrame("Frame")
-local active, inflight, sentAt, heardAt, warnedAt = false, false, 0, 0, -100
+local active, inflight, waiting, sentAt, warnedAt = false, false, false, 0, -100
 local gen, askedGen, answers = 0, 0, 0 -- gen grows at each clear: an older question's answer is dropped
+-- Questions sent and timeouts run. Every timeout has the same delay, so they run in the
+-- order their questions went out: the one whose count meets `asked` is the current
+-- question's. No clock decides it: GetTime() reads the clock live (API.md
+-- "GetTimeCached()"), so a timer can find itself a little short and must not give up.
+local asked, timedOut, misses = 0, 0, 0
 local rosterStale = true
 local Evaluate
 
@@ -135,18 +140,19 @@ local function Answered()
     frame:UnregisterEvent("CHAT_MSG_ADDON") -- every addon's messages: heard only while asking
 end
 
--- A question's own timeout; one for an earlier, answered question finds a later one out.
+-- A question's own timeout; one for an earlier, answered question does nothing.
 local Timeout = Guard(function()
-    local now = GetTime()
-    if not inflight or now - sentAt < TIMEOUT - 0.01 then return end
+    timedOut = timedOut + 1
+    if not inflight or timedOut ~= asked then return end
     Answered()
-    if active and not T.silent and now - heardAt >= SILENT - 0.01 then
+    misses = misses + 1
+    if active and not T.silent and misses >= SILENT then
         T.silent = true
         T.Redraw()
     end
     Evaluate()
 end)
-local Next = Guard(function() if not inflight then Evaluate() end end)
+local Next = Guard(function() waiting = false; Evaluate() end)
 
 -- Asks when it should, stops when it should not: after every event, answer and timeout.
 Evaluate = function()
@@ -158,12 +164,18 @@ Evaluate = function()
     if fight and not wanted then frame:RegisterUnitEvent("UNIT_FLAGS", "target") else frame:UnregisterEvent("UNIT_FLAGS") end
     if not wanted then return Stop() end
     if not active then
-        active, heardAt, T.target = true, GetTime(), UnitName("target")
+        active, misses, T.target = true, 0, UnitName("target")
         T.Redraw()
     end
-    -- One question out at a time, ten a second at most: an early call waits for Next.
-    if inflight or GetTime() - sentAt < GAP - 0.001 then return end
-    inflight, askedGen, sentAt = true, gen, GetTime()
+    -- One question out at a time, ten a second at most: an early call leaves a timer
+    -- (one), which asks again; a timer a little short leaves another.
+    if inflight then return end
+    local wait = GAP - (GetTime() - sentAt)
+    if wait > 0.001 then -- a rounding rest is no wait
+        if not waiting then waiting = true; C_Timer.After(wait, Next) end
+        return
+    end
+    inflight, askedGen, sentAt, asked = true, gen, GetTime(), asked + 1
     C_Timer.After(TIMEOUT, Timeout) -- first: a question that fails to go out still runs into it
     frame:RegisterEvent("CHAT_MSG_ADDON")
     SendAddonMessage(PREFIX, ASK, channel)
@@ -175,13 +187,12 @@ local function OnAnswer(msg)
     local now = GetTime()
     Answered()
     if askedGen == gen and active then
-        heardAt, T.silent = now, false
+        misses, T.silent = 0, false
         Read(msg, last + 1, now)
         T.Redraw()
         Warn(now)
     end
-    local wait = GAP - (now - sentAt)
-    if wait > 0 then C_Timer.After(wait, Next) else Evaluate() end
+    Evaluate()
 end
 
 -- Sample players through the same path as an answer: name (false: you), class, tank, threat, melee.
