@@ -1,7 +1,7 @@
 -- ThreatMeter: what the player sees. The window (the pull aggro line, one bar per
 -- player, the title), the badge with your percent, and the warning. Drawn from T
 -- (Threat.lua) after an answer or a setting change. Nothing runs per frame: the bars
--- ease themselves (API.md "statusBar:SetValue") and the pulse is an animation group.
+-- ease themselves (Frame.md "statusBar:SetValue") and the pulse is an animation group.
 local _, T = ...
 local db = T.db
 local floor, min, max = math.floor, math.min, math.max
@@ -45,7 +45,7 @@ value:SetPoint("RIGHT", head, "RIGHT", -2, 0)
 title:SetPoint("LEFT", head, "LEFT", PAD + 2, 0)
 title:SetPoint("RIGHT", value, "LEFT", -6, 0)
 title:SetJustifyH("LEFT")
-title:SetWordWrap(false) -- one line, ending in "..." when it is too long (API.md "SetWordWrap")
+title:SetWordWrap(false) -- one line, ending in "..." when it is too long (Frame.md "SetWordWrap")
 
 local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
 close:SetSize(22, 22)

@@ -1,7 +1,7 @@
 -- ThreatMeter: who holds how much threat on your target in a group fight, how
 -- much more you need to pull aggro, and a warning before you do. Core: the saved
 -- table and the page in ClassicAPI's Settings window (AddOn Options, or /tm).
--- Doc headings are ClassicAPI's docs/API.md; "stock" is the client's own API.
+-- Doc headings are ClassicAPI's docs/api; "stock" is the client's own API.
 if not CLASSIC_API_VERSION then error("ThreatMeter needs ClassicAPI.", 0) end
 
 local _, T = ...

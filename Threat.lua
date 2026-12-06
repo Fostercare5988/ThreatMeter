@@ -31,7 +31,7 @@ local active, inflight, waiting, sentAt, warnedAt = false, false, false, 0, -100
 local gen, askedGen, answers = 0, 0, 0 -- gen grows at each clear: an older question's answer is dropped
 -- Questions sent and timeouts run. Every timeout has the same delay, so they run in the
 -- order their questions went out: the one whose count meets `asked` is the current
--- question's. No clock decides it: GetTime() reads the clock live (API.md
+-- question's. No clock decides it: GetTime() reads the clock live (Time.md
 -- "GetTimeCached()"), so a timer can find itself a little short and must not give up.
 local asked, timedOut, misses = 0, 0, 0
 local rosterStale = true
