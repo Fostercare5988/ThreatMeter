@@ -150,6 +150,9 @@ local function Timeout()
     Evaluate()
 end
 local function Next() waiting = false; Evaluate() end
+-- Containers made once: a Lua function makes a new one per timer (garbage;
+-- ### C_FunctionContainers.CreateCallback).
+local nextLater, timeoutLater = C_FunctionContainers.CreateCallback(Next), C_FunctionContainers.CreateCallback(Timeout)
 
 -- Asks when it should, stops when it should not: after every event, answer and timeout.
 Evaluate = function()
@@ -169,11 +172,11 @@ Evaluate = function()
     if inflight then return end
     local wait = GAP - (GetTime() - sentAt)
     if wait > 0.001 then -- a rounding rest is no wait
-        if not waiting then waiting = true; C_Timer.After(wait, Next) end
+        if not waiting then waiting = true; C_Timer.After(wait, nextLater) end
         return
     end
     inflight, askedGen, sentAt, asked = true, gen, GetTime(), asked + 1
-    C_Timer.After(TIMEOUT, Timeout) -- first: a question that fails to go out still runs into it
+    C_Timer.After(TIMEOUT, timeoutLater) -- first: a question that fails to go out still runs into it
     frame:RegisterEvent("CHAT_MSG_ADDON")
     SendAddonMessage(PREFIX, ASK, channel)
 end
