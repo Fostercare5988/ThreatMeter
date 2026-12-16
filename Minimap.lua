@@ -42,8 +42,8 @@ border:SetSize(54, 54)
 border:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
 border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-button:SetScript("OnClick", function()
-    if arg1 == "RightButton" then
+button:SetScript("OnClick", function(_, click)
+    if click == "RightButton" then
         GameTooltip:Hide()
         T.OpenPage()
     else
@@ -53,9 +53,9 @@ button:SetScript("OnClick", function()
 end)
 button:SetScript("OnEnter", Tip)
 button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-button:SetScript("OnDragStart", function() GameTooltip:Hide(); this:SetScript("OnUpdate", Drag) end)
-button:SetScript("OnDragStop", function() this:SetScript("OnUpdate", nil) end)
-button:SetScript("OnHide", function() this:SetScript("OnUpdate", nil) end)
+button:SetScript("OnDragStart", function(self) GameTooltip:Hide(); self:SetScript("OnUpdate", Drag) end)
+button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+button:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
 Place()
 
 -- The page's switch.

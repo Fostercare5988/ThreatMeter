@@ -224,7 +224,7 @@ function T.TogglePreview() T.Preview(not T.previewing) end
 
 local EVENTS = { "PLAYER_IN_COMBAT_CHANGED", "PLAYER_TARGET_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }
 
-frame:SetScript("OnEvent", function()
+frame:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "CHAT_MSG_ADDON" then
         if inflight and arg2 then OnAnswer(arg2) end
         return

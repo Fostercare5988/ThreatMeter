@@ -27,7 +27,7 @@ local function Movable(f, grip)
     f:SetMovable(true)
     f:SetClampedToScreen(true)
     grip:EnableMouse(true)
-    grip:SetScript("OnMouseDown", function() if arg1 == "RightButton" and grip ~= f then T.OpenPage() else f:StartMoving() end end)
+    grip:SetScript("OnMouseDown", function(_, click) if click == "RightButton" and grip ~= f then T.OpenPage() else f:StartMoving() end end)
     grip:SetScript("OnMouseUp", function() f:StopMovingOrSizing() end)
 end
 
