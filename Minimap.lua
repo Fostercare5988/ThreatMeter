@@ -17,7 +17,7 @@ end
 local function Drag()
     local x, y = GetCursorPosition()
     local scale, cx, cy = Minimap:GetEffectiveScale(), Minimap:GetCenter()
-    db.minimapAngle = math.floor(math.deg(math.atan2(y / scale - cy, x / scale - cx)) + 0.5)
+    db.minimapAngle = math.round(math.deg(math.atan2(y / scale - cy, x / scale - cx)))
     Place()
 end
 

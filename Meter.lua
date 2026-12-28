@@ -4,7 +4,7 @@
 -- ease themselves (Frame.md "statusBar:SetValue") and the pulse is an animation group.
 local _, T = ...
 local db = T.db
-local floor, min, max = math.floor, math.min, math.max
+local floor, round, min, max = math.floor, math.round, math.min, math.max
 
 local FLAT, BAR = "Interface\\Buttons\\WHITE8X8", "Interface\\TargetingFrame\\UI-StatusBar"
 local FONT = STANDARD_TEXT_FONT
@@ -140,8 +140,8 @@ end
 -- Sizes and anchors; after a setting change, never per answer.
 local function Layout()
     local width, height = db.width, db.rowHeight
-    shown = floor(db.rows + 0.5)
-    local size = min(18, floor(height * 0.64 + 0.5))
+    shown = round(db.rows)
+    local size = min(18, round(height * 0.64))
     local inner = width - 2 * PAD
     cols.pct, cols.threat, cols.tps = floor(size * 2.9), floor(size * 3.8), floor(size * 3)
     -- A narrow window leaves out threat per second, then threat, so names keep room.
@@ -215,7 +215,7 @@ local function ShowRow(row, e, mine)
             bar:SetStatusBarColor(0.5, 0.5, 0.5)
         end
     end
-    local p, s = floor(e.pct + 0.5), floor(e.tps + 0.5)
+    local p, s = round(e.pct), round(e.tps)
     if p ~= row.p then row.p = p; row.pct:SetText(p .. "%") end
     if cols.threat > 0 and e.threat ~= row.t then row.t = e.threat; row.threat:SetText(AbbreviateNumbers(floor(e.threat))) end
     if cols.tps > 0 and s ~= row.s then row.s = s; row.tps:SetText(s) end
@@ -242,7 +242,7 @@ local function ShowPull(me, tank)
 end
 
 local function ShowTitle(me)
-    local name, p, silent = T.target, me and floor(me.pct + 0.5), T.silent
+    local name, p, silent = T.target, me and round(me.pct), T.silent
     if name ~= titleName then titleName = name; title:SetText(name or "ThreatMeter") end
     if p == titleP and silent == titleSilent then return end
     titleP, titleSilent = p, silent
@@ -250,7 +250,7 @@ local function ShowTitle(me)
 end
 
 local function ShowBadge(me)
-    local p = me and floor(me.pct + 0.5)
+    local p = me and round(me.pct)
     if p == badgeP then return end
     badgeP = p
     if p then badgeText:SetText(p .. "%") end
